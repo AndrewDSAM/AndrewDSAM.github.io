@@ -4,7 +4,7 @@ collection: publications
 category: manuscripts
 permalink: /files/neutrinos
 excerpt: 'This paper is about the number 1. The number 2 is left for future work.'
-date: 2008-10-01
+date: 2026-12-30
 venue: 'Journal 1'
 slidesurl: 'https://andrewdsam.github.io/files/neutrinos.pdf'
 paperurl: 'https://andrewdsam.github.io/files/neutrinos.html'
