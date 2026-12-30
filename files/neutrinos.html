@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8">
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Do nascimento à detecção do neutrino</title>
 <meta name="claude:search" content="Simulador interativo de neutrinos do elétron, do múon e do tau: produção na fonte, oscilação de sabor durante a viagem e detecção. O usuário escolhe a fonte, ajusta energia e distância e emite neutrinos.">
@@ -17,7 +19,10 @@ label{display:block;margin:8px 0}input{width:100%}p{margin:8px 0}.mut{color:var(
 .r{font:1.2rem Georgia,serif}
 .bar{display:grid;grid-template-columns:2.5em 1fr 7.5em;gap:8px;align-items:center;font-size:.9rem}
 .bar i{display:block;height:12px;border-radius:6px}
-</style></head><body><main>
+</style>
+  </head>
+  <body>
+    <main>
 <h1>Do nascimento à detecção do neutrino</h1>
 <div class="f" id="src"></div>
 <p class="r" id="rx"></p><p class="mut" id="info"></p>
@@ -29,7 +34,8 @@ label{display:block;margin:8px 0}input{width:100%}p{margin:8px 0}.mut{color:var(
 <p>Probabilidade no detector e contagem observada</p><div id="bars"></div>
 <canvas id="g" width="720" height="220" role="img" aria-label="Gráfico da probabilidade de cada sabor ao longo da distância"></canvas>
 <p class="mut">Modelo: oscilação de três sabores no vácuo (θ₁₂ = 33,4°, θ₂₃ = 45°, θ₁₃ = 8,6°, Δm²₂₁ = 7,5×10⁻⁵ eV², Δm²₃₁ = 2,5×10⁻³ eV², fase CP nula). Efeitos de matéria (MSW) foram ignorados. No Sol usa-se a média, boa aproximação para neutrinos pp de baixa energia. Desenhos fora de escala; a contagem mostra o sabor que chega, não a eficiência do detector.</p>
-</main><script>
+</main>
+  <script>
 const $=id=>document.getElementById(id),N=['νe','νμ','ντ'],V=['--e','--m','--t'];
 const col=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const S=[
@@ -85,4 +91,6 @@ $('E').oninput=e=>{E=lg(cur.er,+e.target.value);reset();upd()};
 $('L').oninput=e=>{L=lg(cur.lr,+e.target.value);reset();upd()};
 matchMedia('(prefers-color-scheme:dark)').onchange=()=>upd();
 pick(1);
-</script></body></html>
+</script>
+</body>
+</html>
