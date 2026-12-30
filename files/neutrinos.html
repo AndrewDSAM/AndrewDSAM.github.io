@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Do nascimento à detecção do neutrino</title>
+<meta name="claude:search" content="Simulador interativo de neutrinos do elétron, do múon e do tau: produção na fonte, oscilação de sabor durante a viagem e detecção. O usuário escolhe a fonte, ajusta energia e distância e emite neutrinos.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#eef2f8;--ink:#14213a;--mut:#56627a;--sur:#fff;--e:#1570c9;--m:#c2560c;--t:#8a3fc4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#081126;--ink:#e6edfb;--mut:#9aa8c4;--sur:#111d38;--e:#55b4ff;--m:#ff9b4a;--t:#c98bff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#081126;--ink:#e6edfb;--mut:#9aa8c4;--sur:#111d38;--e:#55b4ff;--m:#ff9b4a;--t:#c98bff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 14px}h1{font:600 1.7rem/1.15 Georgia,serif;margin:0 0 14px}
+.f{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;padding:9px 14px;border:1px solid var(--mut);border-radius:8px;background:var(--sur);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],#go{background:var(--ink);color:var(--bg)}
+canvas{width:100%;display:block;background:var(--sur);border-radius:12px}
+label{display:block;margin:8px 0}input{width:100%}p{margin:8px 0}.mut{color:var(--mut);font-size:.9rem}
+.r{font:1.2rem Georgia,serif}
+.bar{display:grid;grid-template-columns:2.5em 1fr 7.5em;gap:8px;align-items:center;font-size:.9rem}
+.bar i{display:block;height:12px;border-radius:6px}
+</style></head><body><main>
+<h1>Do nascimento à detecção do neutrino</h1>
+<div class="f" id="src"></div>
+<p class="r" id="rx"></p><p class="mut" id="info"></p>
+<canvas id="c" width="720" height="300" role="img" aria-label="Animação: fonte, viagem e detector"></canvas>
+<div class="f"><button id="go">Emitir 1 neutrino</button><button id="many">Emitir 100</button><button id="zero">Zerar contagem</button></div>
+<p id="out" aria-live="polite">Escolha uma fonte e emita um neutrino.</p>
+<div id="sl"><label><span id="le"></span><input type="range" id="E" min="0" max="1" step="0.001"></label>
+<label><span id="ll"></span><input type="range" id="L" min="0" max="1" step="0.001"></label></div>
+<p>Probabilidade no detector e contagem observada</p><div id="bars"></div>
+<canvas id="g" width="720" height="220" role="img" aria-label="Gráfico da probabilidade de cada sabor ao longo da distância"></canvas>
+<p class="mut">Modelo: oscilação de três sabores no vácuo (θ₁₂ = 33,4°, θ₂₃ = 45°, θ₁₃ = 8,6°, Δm²₂₁ = 7,5×10⁻⁵ eV², Δm²₃₁ = 2,5×10⁻³ eV², fase CP nula). Efeitos de matéria (MSW) foram ignorados. No Sol usa-se a média, boa aproximação para neutrinos pp de baixa energia. Desenhos fora de escala; a contagem mostra o sabor que chega, não a eficiência do detector.</p>
+</main><script>
+const $=id=>document.getElementById(id),N=['νe','νμ','ντ'],V=['--e','--m','--t'];
+const col=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const S=[
+{n:'Sol',f:0,rx:'p + p → d + e⁺ + νe',info:'Fusão no núcleo do Sol. Energia máxima de 0,42 MeV; distância de 150 milhões de km.',E:.0003,L:1.496e8,p:['p','p','d','e⁺']},
+{n:'Píon (atmosfera ou acelerador)',f:1,rx:'π⁺ → μ⁺ + νμ',info:'Raios cósmicos ou feixes de prótons criam píons, que decaem em voo.',E:1,L:295,p:['π⁺','','μ⁺'],er:[.2,20],lr:[1,13000]},
+{n:'Méson Ds (tau)',f:2,rx:'Ds⁺ → τ⁺ + ντ',info:'Prótons muito energéticos num alvo denso produzem mésons Ds. O τ⁺ decai logo depois e gera outro neutrino do tau.',E:50,L:.036,p:['Ds⁺','','τ⁺'],er:[4,100],lr:[.01,13000]}];
+const r=Math.PI/180,a=33.4*r,b=45*r,c=8.6*r,s=Math.sin,k=Math.cos;
+const U=[[k(a)*k(c),s(a)*k(c),s(c)],[-s(a)*k(b)-k(a)*s(b)*s(c),k(a)*k(b)-s(a)*s(b)*s(c),s(b)*k(c)],[s(a)*s(b)-k(a)*k(b)*s(c),-k(a)*s(b)-s(a)*k(b)*s(c),k(b)*k(c)]];
+const M=[0,7.5e-5,2.5e-3];
+function P(f,L,E,avg){return[0,1,2].map(g=>{let x=0,y=0,q=0;for(let i=0;i<3;i++){const w=U[f][i]*U[g][i],h=2.534*M[i]*L/E;q+=w*w;x+=w*k(h);y-=w*s(h)}return avg?q:x*x+y*y})}
+let cur,E,L,cnt,t0=-1,hit=0;
+const lg=(r,v)=>r[0]*Math.pow(r[1]/r[0],v),inv=(r,x)=>Math.log(x/r[0])/Math.log(r[1]/r[0]);
+const num=x=>x.toLocaleString('pt-BR',{maximumSignificantDigits:3});
+const probs=(d=L)=>P(cur.f,d,E,cur===S[0]);
+function pick(i){cur=S[i];E=cur.E;L=cur.L;reset();
+[...$('src').children].forEach((x,j)=>x.setAttribute('aria-pressed',i===j));
+$('rx').textContent=cur.rx;$('info').textContent=cur.info;$('sl').hidden=!cur.er;
+if(cur.er){$('E').value=inv(cur.er,E);$('L').value=inv(cur.lr,L)}upd()}
+function reset(){cnt=[0,0,0];t0=-1;$('out').textContent='Emita um neutrino.'}
+function upd(){$('le').textContent='Energia: '+num(E)+' GeV';$('ll').textContent='Distância até o detector: '+num(L)+' km';bars();graph();draw()}
+function bars(){const p=probs(),n=cnt[0]+cnt[1]+cnt[2];$('bars').innerHTML=N.map((x,i)=>`<div class="bar"><b style="color:var(${V[i]})">${x}</b><span><i style="width:${p[i]*100}%;background:var(${V[i]})"></i></span><span>${(p[i]*100).toFixed(1)}% · ${cnt[i]}/${n}</span></div>`).join('')}
+function sample(){const p=probs();let u=Math.random(),i=0;while(i<2&&u>p[i])u-=p[i++];cnt[i]++;return i}
+function result(f){const l=['elétron','múon','tau'][f];
+if(cur===S[0])return f?`Chegou como ${N[f]}. O detector de gálio não o captura: sem energia para criar um ${l}. Só o espalhamento ou a corrente neutra o revelariam.`:'Capturado: νe + ⁷¹Ga → ⁷¹Ge + e⁻. Contam-se os átomos de germânio.';
+const min=[.001,.11,3.5][f];if(E<min)return`Chegou como ${N[f]}, mas a energia está abaixo do limiar (≈ ${num(min)} GeV) para criar um ${l}.`;
+return`${N[f]} + n → p + ${['e⁻','μ⁻','τ⁻'][f]}. `+['Na água, o elétron faz um chuveiro e um anel Cherenkov difuso.','Na água, o múon deixa um anel Cherenkov nítido.','O tau decai em menos de 1 ps: vê-se um traço curto com uma quebra, como em emulsões nucleares.'][f]}
+function ball(g,x,y,R,cl,t){g.fillStyle=cl;g.beginPath();g.arc(x,y,R,0,7);g.fill();if(t){g.fillStyle=col('--ink');g.textAlign='center';g.fillText(t,x,y-R-6)}}
+function draw(now=performance.now()){const g=$('c').getContext('2d'),ink=col('--ink');g.clearRect(0,0,720,300);g.font='20px system-ui';
+const t=t0<0?0:Math.min((now-t0)/5000,1),d=Math.min(t/.25,1),v=Math.max(0,Math.min((t-.25)/.55,1));
+ball(g,75,150,44,'rgba(140,150,180,.2)');
+if(d<1){const p=cur.p;ball(g,75-50*(1-d),150,11,ink,p[0]);if(p[1])ball(g,75+50*(1-d),150,11,ink,p[1])}
+else{const p=cur.p;ball(g,55,105,9,ink,p[2]);if(p[3])ball(g,40,190,7,ink,p[3])}
+g.strokeStyle=ink;g.lineWidth=2;g.beginPath();g.arc(630,150,72,0,7);g.stroke();g.fillStyle=ink;g.textAlign='center';g.fillText('Fonte',75,270);g.fillText('Detector',630,270);
+if(t>=.25&&t<.8){const x=110+v*510,q=probs(L*v);let y0=115;
+q.forEach((w,i)=>{g.fillStyle=col(V[i]);g.fillRect(x-14,y0,6,w*70);y0+=w*70});
+const m=q.indexOf(Math.max(...q));ball(g,x+6,150,10,col(V[m]),'ν')}
+if(t>=.8){const f=hit,z=(t-.8)/.2;g.strokeStyle=col(V[f]);g.fillStyle=ink;g.fillText(N[f],630,60);
+if(cur===S[0]){if(!f)ball(g,630,150,14,col(V[0]),'⁷¹Ge')}
+else if(E>=[.001,.11,3.5][f]){if(f===2){g.lineWidth=5;g.beginPath();g.moveTo(590,150);g.lineTo(590+35*z,150);g.lineTo(590+80*z,150-40*z);g.stroke()}
+else{g.lineWidth=f?4:14;g.globalAlpha=f?1:.4;g.beginPath();g.arc(630,150,48*z,0,7);g.stroke();g.globalAlpha=1}}}
+if(t0>=0){if(t<1)requestAnimationFrame(draw);else $('out').textContent=result(hit)}}
+function graph(){const g=$('g').getContext('2d');g.clearRect(0,0,720,220);g.font='18px system-ui';g.fillStyle=col('--mut');
+if(cur===S[0]){g.fillText('Sol–Terra: as oscilações se misturam numa média constante.',20,115);return}
+const max=cur.f===2?Math.max(2*L,1):Math.max(2*L,1000);
+g.fillText('100%',4,18);g.fillText('0',4,192);g.fillText(num(max)+' km',600,214);
+V.forEach((c,i)=>{g.strokeStyle=col(c);g.lineWidth=2.5;g.beginPath();for(let x=0;x<=660;x++){const y=190-175*probs(max*x/660)[i];x?g.lineTo(50+x,y):g.moveTo(50,y)}g.stroke()});
+g.strokeStyle=col('--ink');g.setLineDash([5,5]);g.beginPath();g.moveTo(50+660*L/max,10);g.lineTo(50+660*L/max,190);g.stroke();g.setLineDash([])}
+S.forEach((x,i)=>{const e=document.createElement('button');e.textContent=x.n;e.onclick=()=>pick(i);$('src').append(e)});
+$('go').onclick=()=>{if(t0>=0&&performance.now()-t0<5000)return;hit=sample();bars();$('out').textContent='Neutrino a caminho…';t0=performance.now();requestAnimationFrame(draw)};
+$('many').onclick=()=>{for(let i=0;i<100;i++)sample();bars()};
+$('zero').onclick=()=>{reset();bars();draw()};
+$('E').oninput=e=>{E=lg(cur.er,+e.target.value);reset();upd()};
+$('L').oninput=e=>{L=lg(cur.lr,+e.target.value);reset();upd()};
+matchMedia('(prefers-color-scheme:dark)').onchange=()=>upd();
+pick(1);
+</script></body></html>
